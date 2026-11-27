@@ -1,7 +1,6 @@
 package com.kephricuteness;
 
 import java.awt.Color;
-import net.runelite.api.gameval.AnimationID;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.SoundEffectID;
 import net.runelite.client.config.Config;
@@ -16,30 +15,39 @@ public interface KephriCutenessConfig extends Config
 
 	enum Theme
 	{
-		GOLDEN_SAND(new Color(230, 190, 90)),
-		SNOW(new Color(235, 240, 250)),
-		SLIME(new Color(90, 220, 70)),
-		LAVA(new Color(240, 80, 20)),
-		AMETHYST(new Color(160, 90, 220)),
-		CUSTOM(null);
+		LOVE_BUG("Love Bug", new Color(255, 140, 200)),
+		GOLDEN_SAND("Golden sand", new Color(230, 190, 90)),
+		SNOW("Snow", new Color(235, 240, 250)),
+		SLIME("Slime", new Color(90, 220, 70)),
+		LAVA("Lava", new Color(240, 80, 20)),
+		AMETHYST("Amethyst", new Color(160, 90, 220)),
+		CUSTOM("Custom", null);
 
+		final String label;
 		final Color color;
 
-		Theme(Color color)
+		Theme(String label, Color color)
 		{
+			this.label = label;
 			this.color = color;
+		}
+
+		@Override
+		public String toString()
+		{
+			return label;
 		}
 	}
 
 	enum WallStyle
 	{
 		// Model IDs come from the object definitions in the game cache.
-		ROCKFALL("Rockfall (Motherlode Mine)", 779),
+		ROCKFALL("Rockfall", 779),
 		BOULDERS("Boulders", 15626),
 		ICE_BOULDER("Ice covered boulder", 4956),
 		CRYSTAL("Crystal outcrop", 4889),
 		STALAGMITE("Stalagmite", 694),
-		RECOLOR("Recolored dung (theme color)", -1);
+		RECOLOR("Original (Recolored)", -1);
 
 		final String label;
 		final int modelId;
@@ -144,55 +152,41 @@ public interface KephriCutenessConfig extends Config
 		}
 	}
 
-	enum ViewerAnimation
-	{
-		ALL("All, one after another", -1),
-		IDLE("Idle", AnimationID.NPC_KEPHRI_IDLE),
-		WALK("Walk", AnimationID.NPC_KEPHRI_WALK01),
-		TURN_LEFT("Turn left", AnimationID.NPC_KEPHRI_TURN_LEFT),
-		TURN_RIGHT("Turn right", AnimationID.NPC_KEPHRI_TURN_RIGHT),
-		RANGED("Ranged attack", AnimationID.NPC_KEPHRI_ATTACK_RANGED),
-		RANGED_RADIAL("Ranged radial attack", AnimationID.NPC_KEPHRI_ATTACK_RANGED_RADIAL),
-		MAGIC_RADIAL("Magic radial attack", AnimationID.NPC_KEPHRI_ATTACK_MAGIC_RADIAL),
-		EGG_SPECIAL("Egg special", AnimationID.NPC_KEPHRI_ATTACK_SPECIAL_EGGS),
-		STUNNED("Stunned", AnimationID.NPC_KEPHRI_STUNNED),
-		STUNNED_IDLE("Stunned (idle)", AnimationID.NPC_KEPHRI_STUNNED_IDLE),
-		STUNNED_WAKEUP("Stunned (waking up)", AnimationID.NPC_KEPHRI_STUNNED_WAKEUP),
-		DEATH("Death", AnimationID.NPC_KEPHRI_DEATH),
-		DEAD("Dead", AnimationID.NPC_KEPHRI_DEAD);
+	@ConfigSection(name = "Love Bug", description = "Replace Kephri and her scarabs with ladybugs", position = 0)
+	String loveBugSection = "loveBug";
 
-		final String label;
-		final int animationId;
-
-		ViewerAnimation(String label, int animationId)
-		{
-			this.label = label;
-			this.animationId = animationId;
-		}
-
-		@Override
-		public String toString()
-		{
-			return label;
-		}
-	}
-
-	@ConfigSection(name = "Fight", description = "How the dung looks during the fight", position = 0)
+	@ConfigSection(name = "Fight", description = "How the rest of the fight looks", position = 1)
 	String fightSection = "fight";
 
-	@ConfigSection(name = "Loot", description = "The Scarab dung item", position = 1)
+	@ConfigSection(name = "Loot", description = "The Scarab dung item", position = 2)
 	String lootSection = "loot";
 
-	@ConfigSection(name = "Debug", description = "Finding IDs", position = 2, closedByDefault = true)
-	String debugSection = "debug";
+	@ConfigSection(name = "Custom Overrides", description = "Your own names for things this plugin renames", position = 3, closedByDefault = true)
+	String overridesSection = "overrides";
 
-	@ConfigItem(keyName = "theme", name = "Projectile color", description = "Color of the flying dungballs, splashes and warning flies", position = 0, section = fightSection)
-	default Theme theme()
+	// ---- Love Bug ----
+
+	@ConfigItem(keyName = "loveBug", name = "Love Bug", description = "Replace Kephri with the Love Bug, a ladybug on a giant heart that copies all of her moves. She stays clickable exactly as before. Needs the GPU plugin (or 117 HD).", position = 0, section = loveBugSection)
+	default boolean loveBug()
 	{
-		return Theme.GOLDEN_SAND;
+		return true;
 	}
 
-	@ConfigItem(keyName = "customColor", name = "Custom color", description = "Used when Projectile color is Custom", position = 1, section = fightSection)
+	@ConfigItem(keyName = "ladybugScarabs", name = "Ladybug scarabs", description = "Replace the Soldier, Spitting, Arcane and Agile scarabs, the exploding scarabs and the scarabs in the Path of Scabaras puzzle room with ladybugs. Each kind keeps its own color and hat (Soldier: red with a helmet, Spitting: green with a bow, Arcane: purple with a wizard hat) so you can still tell them apart. Needs the GPU plugin (or 117 HD).", position = 1, section = loveBugSection)
+	default boolean ladybugScarabs()
+	{
+		return true;
+	}
+
+	// ---- Fight ----
+
+	@ConfigItem(keyName = "theme", name = "Color", description = "Main color for the flying dungballs, eggs, Kephri's ball and the warning flies", position = 0, section = fightSection)
+	default Theme theme()
+	{
+		return Theme.LOVE_BUG;
+	}
+
+	@ConfigItem(keyName = "customColor", name = "Custom color", description = "Used when Color is Custom. Hatching eggs use a darker shade of it.", position = 1, section = fightSection)
 	default Color customColor()
 	{
 		return new Color(255, 140, 200);
@@ -216,42 +210,6 @@ public interface KephriCutenessConfig extends Config
 		return FliesStyle.RECOLOR;
 	}
 
-	@ConfigItem(keyName = "fireballStyle", name = "Fireballs", description = "What Kephri's fireballs look like. They follow exactly the same path and timing, and the landing shadow is unchanged.", position = 14, section = fightSection)
-	default FireballStyle fireballStyle()
-	{
-		return FireballStyle.HEART;
-	}
-
-	@ConfigItem(keyName = "restyleKephri", name = "Restyle Kephri", description = "Recolor Kephri's dung ball and the flies on her", position = 12, section = fightSection)
-	default boolean restyleKephri()
-	{
-		return true;
-	}
-
-	@ConfigItem(keyName = "loveBug", name = "Love Bug", description = "Replace Kephri with the Love Bug, a ladybug on a giant heart that copies all of her moves. She stays clickable exactly as before. Needs the GPU plugin (or 117 HD).", position = 16, section = fightSection)
-	default boolean loveBug()
-	{
-		return false;
-	}
-
-	@ConfigItem(keyName = "ladybugScarabs", name = "Ladybug scarabs", description = "Replace the Soldier, Spitting, Arcane and Agile scarabs and the exploding scarabs with ladybugs. Each kind keeps its own color and hat (Soldier: red with a helmet, Spitting: green with a bow, Arcane: purple with a wizard hat) so you can still tell them apart. Needs the GPU plugin (or 117 HD).", position = 17, section = fightSection)
-	default boolean ladybugScarabs()
-	{
-		return false;
-	}
-
-	@ConfigItem(keyName = "blendBallBones", name = "Blend bones on ball", description = "Color the pale bones on Kephri's ball to match the ball", position = 15, section = fightSection)
-	default boolean blendBallBones()
-	{
-		return true;
-	}
-
-	@ConfigItem(keyName = "kephriBallColor", name = "Kephri ball color", description = "Color of the ball Kephri rolls", position = 13, section = fightSection)
-	default Color kephriBallColor()
-	{
-		return new Color(255, 140, 200);
-	}
-
 	@ConfigItem(keyName = "flySound", name = "Fly sound", description = "Sound played instead of the fly buzz. Picking one plays it so you can hear it.", position = 5, section = fightSection)
 	default FlySound flySound()
 	{
@@ -264,105 +222,73 @@ public interface KephriCutenessConfig extends Config
 		return SplatStyle.HIDE;
 	}
 
-	@ConfigItem(keyName = "explodeEggColor", name = "Egg color", description = "Color of the eggs that explode after landing", position = 7, section = fightSection)
-	default Color explodeEggColor()
-	{
-		return new Color(255, 140, 200);
-	}
-
-	@ConfigItem(keyName = "eggName", name = "Egg name", description = "What the eggs are called in right-click menus. Leave empty to keep \"Egg\".", position = 9, section = fightSection)
-	default String eggName()
-	{
-		return "Love bomb";
-	}
-
-	@ConfigItem(keyName = "swarmColor", name = "Swarm color", description = "Color of the scarab swarms that heal Kephri's shield", position = 10, section = fightSection)
+	@ConfigItem(keyName = "swarmColor", name = "Swarm color", description = "Color of the scarab swarms that heal Kephri's shield", position = 7, section = fightSection)
 	default Color swarmColor()
 	{
 		return new Color(255, 140, 200);
 	}
 
-	@ConfigItem(keyName = "swarmName", name = "Swarm name", description = "What the scarab swarms are called in right-click menus. Leave empty to keep \"Scarab Swarm\".", position = 11, section = fightSection)
-	default String swarmName()
+	@ConfigItem(keyName = "restyleKephri", name = "Restyle Kephri", description = "Recolor Kephri's dung ball (to the main color) and the flies on her, when the Love Bug is off", position = 8, section = fightSection)
+	default boolean restyleKephri()
 	{
-		return "Love Swarm";
+		return true;
 	}
 
-	@ConfigItem(keyName = "hatchEggColor", name = "Hatching egg color", description = "Color of the darker eggs that hatch agile scarabs. Keep it darker than Egg color so you can tell them apart.", position = 8, section = fightSection)
-	default Color hatchEggColor()
+	@ConfigItem(keyName = "blendBallBones", name = "Blend bones on ball", description = "Color the pale bones on Kephri's ball to match the ball", position = 9, section = fightSection)
+	default boolean blendBallBones()
 	{
-		return new Color(165, 45, 110);
+		return true;
 	}
 
-	@ConfigItem(keyName = "itemName", name = "Item name", description = "What Scarab dung is called. Leave empty to keep the original name. With Love Bug on, Scarab heart shows as Love Bug heart.", position = 0, section = lootSection)
-	default String itemName()
+	@ConfigItem(keyName = "fireballStyle", name = "Fireballs", description = "What Kephri's fireballs look like. They follow exactly the same path and timing, and the landing shadow is unchanged.", position = 10, section = fightSection)
+	default FireballStyle fireballStyle()
 	{
-		return "Scarab heart";
+		return FireballStyle.HEART;
 	}
 
-	@ConfigItem(keyName = "icon", name = "Item icon", description = "The model used for the Scarab dung icon", position = 1, section = lootSection)
+	// ---- Loot ----
+
+	@ConfigItem(keyName = "icon", name = "Item icon", description = "The model used for the Scarab dung icon", position = 0, section = lootSection)
 	default Icon icon()
 	{
 		return Icon.HEART_CRYSTAL;
 	}
 
-	@ConfigItem(keyName = "iconColor", name = "Icon color", description = "Tint for the item icon", position = 2, section = lootSection)
+	@ConfigItem(keyName = "iconColor", name = "Icon color", description = "Tint for the item icon", position = 1, section = lootSection)
 	default Color iconColor()
 	{
 		return new Color(255, 160, 210);
 	}
 
-	@ConfigItem(keyName = "flySoundIds", name = "Extra fly sound IDs", description = "Extra comma-separated sound IDs to treat as the fly buzz (the known ones are built in)", position = 0, section = debugSection)
-	default String flySoundIds()
+	// ---- Custom Overrides ----
+
+	@ConfigItem(keyName = "bossName", name = "Love Bug name", description = "What Kephri is called in menus while the Love Bug is on. Leave empty to keep \"Kephri\".", position = 0, section = overridesSection)
+	default String bossName()
 	{
-		return "";
+		return "Love Bug";
 	}
 
-	@ConfigItem(keyName = "testSoundId", name = "Play sound ID", description = "Type a sound ID to hear it in game", position = 4, section = debugSection)
-	default String testSoundId()
+	@ConfigItem(keyName = "scarabName", name = "Scarab word", description = "Replaces the word \"Scarab\" in the scarabs' names while Ladybug scarabs is on. Leave empty to keep \"Scarab\".", position = 1, section = overridesSection)
+	default String scarabName()
 	{
-		return "";
+		return "Ladybug";
 	}
 
-	@ConfigItem(keyName = "extraObjectIds", name = "Extra object IDs", description = "Comma-separated object IDs to recolor too", position = 1, section = debugSection)
-	default String extraObjectIds()
+	@ConfigItem(keyName = "eggName", name = "Egg name", description = "What the eggs are called in right-click menus. Leave empty to keep \"Egg\".", position = 2, section = overridesSection)
+	default String eggName()
 	{
-		return "";
+		return "Love bomb";
 	}
 
-	@ConfigItem(keyName = "extraSpotanimIds", name = "Extra graphic IDs", description = "Comma-separated projectile/graphic IDs to recolor too", position = 2, section = debugSection)
-	default String extraSpotanimIds()
+	@ConfigItem(keyName = "swarmName", name = "Swarm name", description = "What the scarab swarms are called in right-click menus. Leave empty to keep \"Scarab Swarm\".", position = 3, section = overridesSection)
+	default String swarmName()
 	{
-		return "";
+		return "Love Swarm";
 	}
 
-	@ConfigItem(keyName = "animViewer", name = "Kephri animation viewer", description = "Show a copy of Kephri next to you playing her animations, so you can study them anywhere. Only you can see it.", position = 5, section = debugSection)
-	default boolean animViewer()
+	@ConfigItem(keyName = "itemName", name = "Item name", description = "What Scarab dung is called, in your inventory and in drop messages. Leave empty to keep the original name. With Love Bug on, \"Scarab heart\" shows as \"Love Bug heart\".", position = 4, section = overridesSection)
+	default String itemName()
 	{
-		return false;
-	}
-
-	@ConfigItem(keyName = "animViewerAnimation", name = "Viewer animation", description = "Which of Kephri's animations the viewer plays", position = 6, section = debugSection)
-	default ViewerAnimation animViewerAnimation()
-	{
-		return ViewerAnimation.ALL;
-	}
-
-	@ConfigItem(keyName = "animViewerSeconds", name = "Viewer seconds each", description = "When playing all of them, how long to show each animation", position = 7, section = debugSection)
-	default int animViewerSeconds()
-	{
-		return 6;
-	}
-
-	@ConfigItem(keyName = "animViewerLoveBug", name = "Viewer Love Bug", description = "Also show the Love Bug beside the viewer's Kephri, doing the matching move in time with her", position = 8, section = debugSection)
-	default boolean animViewerLoveBug()
-	{
-		return true;
-	}
-
-	@ConfigItem(keyName = "logIds", name = "Log IDs", description = "Print IDs of objects, graphics and sounds during the fight to the chatbox", position = 3, section = debugSection)
-	default boolean logIds()
-	{
-		return false;
+		return "Scarab heart";
 	}
 }

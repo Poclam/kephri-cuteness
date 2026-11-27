@@ -134,9 +134,6 @@ public class KephriCutenessPlugin extends Plugin
 	private KephriCutenessConfig config;
 
 	@Inject
-	private KephriAnimViewer animViewer;
-
-	@Inject
 	private LoveBugReplacer loveBugReplacer;
 
 	private final List<Projectile> projectiles = new ArrayList<>();
@@ -184,9 +181,6 @@ public class KephriCutenessPlugin extends Plugin
 	private final Deque<int[]> recentSounds = new ArrayDeque<>();
 
 	private final Set<String> loggedIds = new HashSet<>();
-	private Set<Integer> extraSpotanims = Set.of();
-	private Set<Integer> extraObjects = Set.of();
-	private Set<Integer> flySoundIds = Set.of();
 	private NPC kephri;
 	private boolean fliesShowing;
 	private boolean running;
@@ -201,8 +195,6 @@ public class KephriCutenessPlugin extends Plugin
 	protected void startUp()
 	{
 		running = true;
-		parseIds();
-		animViewer.start();
 		loveBugReplacer.start();
 		clientThread.invokeLater(() ->
 		{
@@ -224,7 +216,6 @@ public class KephriCutenessPlugin extends Plugin
 	protected void shutDown()
 	{
 		running = false;
-		animViewer.stop();
 		loveBugReplacer.stop();
 		clientThread.invokeLater(() ->
 		{
@@ -246,11 +237,9 @@ public class KephriCutenessPlugin extends Plugin
 		{
 			return;
 		}
-		parseIds();
-		if ("flySound".equals(event.getKey()) || "testSoundId".equals(event.getKey()))
+		if ("flySound".equals(event.getKey()))
 		{
-			String key = event.getKey();
-			clientThread.invokeLater(() -> previewSound(key));
+			clientThread.invokeLater(this::previewSound);
 		}
 		clientThread.invokeLater(() ->
 		{
@@ -456,10 +445,6 @@ public class KephriCutenessPlugin extends Plugin
 			return;
 		}
 		logId("object", o.getId());
-		if (extraObjects.contains(o.getId()))
-		{
-			extraRenderables.add(o.getRenderable());
-		}
 	}
 
 	@Subscribe
@@ -493,10 +478,6 @@ public class KephriCutenessPlugin extends Plugin
 			return;
 		}
 		logId("ground object", o.getId());
-		if (extraObjects.contains(o.getId()))
-		{
-			extraRenderables.add(o.getRenderable());
-		}
 	}
 
 	@Subscribe
@@ -552,7 +533,7 @@ public class KephriCutenessPlugin extends Plugin
 		for (NPC egg : eggs)
 		{
 			Color color = egg.getId() == SWARM ? config.swarmColor()
-				: egg.getId() == EGG_HATCH ? config.hatchEggColor() : config.explodeEggColor();
+				: egg.getId() == EGG_HATCH ? darker(themeColor()) : themeColor();
 			recolor(egg, color);
 		}
 
@@ -695,7 +676,7 @@ public class KephriCutenessPlugin extends Plugin
 		save(c2);
 		save(c3);
 
-		short ball = JagexColor.rgbToHSL(config.kephriBallColor().getRGB(), 1.0);
+		short ball = JagexColor.rgbToHSL(themeColor().getRGB(), 1.0);
 		short flies = JagexColor.rgbToHSL(themeColor().getRGB(), 1.0);
 		for (int i = 0; i < c1.length; i++)
 		{
@@ -751,19 +732,8 @@ public class KephriCutenessPlugin extends Plugin
 
 	// ---- Sound preview ----
 
-	private void previewSound(String key)
+	private void previewSound()
 	{
-		if ("testSoundId".equals(key))
-		{
-			try
-			{
-				client.playSoundEffect(Integer.parseInt(config.testSoundId().trim()));
-			}
-			catch (NumberFormatException ignored)
-			{
-			}
-			return;
-		}
 		int id = config.flySound().soundId;
 		if (id == -1)
 		{
@@ -796,7 +766,7 @@ public class KephriCutenessPlugin extends Plugin
 			}
 		}
 
-		if (showing && !fliesShowing && config.logIds())
+		if (showing && !fliesShowing && log.isDebugEnabled())
 		{
 			// Report the sounds that came just before or with the flies.
 			int tick = client.getTickCount();
@@ -859,7 +829,7 @@ public class KephriCutenessPlugin extends Plugin
 			return -1;
 		}
 
-		if (config.logIds())
+		if (log.isDebugEnabled())
 		{
 			int tick = client.getTickCount();
 			recentSounds.addLast(new int[]{tick, soundId});
@@ -874,9 +844,9 @@ public class KephriCutenessPlugin extends Plugin
 		}
 
 		KephriCutenessConfig.FlySound sound = config.flySound();
-		if (sound != KephriCutenessConfig.FlySound.ORIGINAL && (FLY_SOUNDS.contains(soundId) || flySoundIds.contains(soundId)))
+		if (sound != KephriCutenessConfig.FlySound.ORIGINAL && FLY_SOUNDS.contains(soundId))
 		{
-			if (config.logIds())
+			if (log.isDebugEnabled())
 			{
 				chat("swapped " + kind + " fly sound " + soundId + " for " + (sound.soundId == 0 ? "silence" : sound.soundId));
 			}
@@ -984,13 +954,19 @@ public class KephriCutenessPlugin extends Plugin
 			}
 			if (config.ladybugScarabs() && (npc.getId() == NpcID.TOA_KEPHRI_GUARDIAN_MELEE
 				|| npc.getId() == NpcID.TOA_KEPHRI_GUARDIAN_RANGED || npc.getId() == NpcID.TOA_KEPHRI_GUARDIAN_MAGE
-				|| npc.getId() == NpcID.TOA_KEPHRI_SCARAB_RANGEKITE))
+				|| npc.getId() == NpcID.TOA_KEPHRI_SCARAB_RANGEKITE || npc.getId() == NpcID.TOA_SCABARAS_SCARAB))
 			{
-				entry.setTarget(entry.getTarget().replaceFirst(" Scarab", " Ladybug"));
+				String word = config.scarabName().trim();
+				if (!word.isEmpty())
+				{
+					// "Soldier Scarab" -> "Soldier Ladybug"; the puzzle room's plain "Scarab" -> "Ladybug".
+					entry.setTarget(entry.getTarget().replaceFirst("([ >])Scarab", "$1" + java.util.regex.Matcher.quoteReplacement(word)));
+				}
 			}
-			if (KEPHRI_IDS.contains(npc.getId()) && config.loveBug())
+			String bossName = config.bossName().trim();
+			if (KEPHRI_IDS.contains(npc.getId()) && config.loveBug() && !bossName.isEmpty())
 			{
-				entry.setTarget(entry.getTarget().replaceFirst(">Kephri", ">Love Bug"));
+				entry.setTarget(entry.getTarget().replaceFirst(">Kephri", ">" + bossName));
 			}
 			return;
 		}
@@ -1144,7 +1120,7 @@ public class KephriCutenessPlugin extends Plugin
 
 	private boolean isDungSpotanim(int id)
 	{
-		return DUNG_SPOTANIMS.contains(id) || extraSpotanims.contains(id);
+		return DUNG_SPOTANIMS.contains(id);
 	}
 
 	private static Model modelOf(Renderable renderable)
@@ -1293,9 +1269,16 @@ public class KephriCutenessPlugin extends Plugin
 
 	// ---- Helpers ----
 
+	/** The same color, always darkened by the same amount (used for the hatching eggs). */
+	private static Color darker(Color c)
+	{
+		float[] hsb = Color.RGBtoHSB(c.getRed(), c.getGreen(), c.getBlue(), null);
+		return Color.getHSBColor(hsb[0], Math.min(1f, hsb[1] + 0.3f), hsb[2] * 0.65f);
+	}
+
 	private void logId(String kind, int id)
 	{
-		if (config.logIds() && loggedIds.add(kind + id))
+		if (log.isDebugEnabled() && loggedIds.add(kind + id))
 		{
 			chat(kind + " id: " + id);
 		}
@@ -1303,32 +1286,6 @@ public class KephriCutenessPlugin extends Plugin
 
 	private void chat(String message)
 	{
-		client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "[Kephri Cuteness] " + message, null);
-	}
-
-	private void parseIds()
-	{
-		extraObjects = parseIds(config.extraObjectIds());
-		extraSpotanims = parseIds(config.extraSpotanimIds());
-		flySoundIds = parseIds(config.flySoundIds());
-	}
-
-	private static Set<Integer> parseIds(String text)
-	{
-		Set<Integer> ids = new HashSet<>();
-		for (String part : text.split(","))
-		{
-			try
-			{
-				if (!part.isBlank())
-				{
-					ids.add(Integer.parseInt(part.trim()));
-				}
-			}
-			catch (NumberFormatException ignored)
-			{
-			}
-		}
-		return ids;
+		log.debug(message);
 	}
 }

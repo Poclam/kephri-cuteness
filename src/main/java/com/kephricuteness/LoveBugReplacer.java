@@ -71,7 +71,9 @@ class LoveBugReplacer
 		NpcID.TOA_KEPHRI_GUARDIAN_MELEE, new Look("soldier", new LoveBugMesh.Style(false, 0xD9232F, LoveBugMesh.Hat.HELMET), 0.55),
 		NpcID.TOA_KEPHRI_GUARDIAN_RANGED, new Look("spitting", new LoveBugMesh.Style(false, 0x3FB04A, LoveBugMesh.Hat.BOW), 0.55),
 		NpcID.TOA_KEPHRI_GUARDIAN_MAGE, new Look("arcane", new LoveBugMesh.Style(false, 0x8E46D8, LoveBugMesh.Hat.WIZARD), 0.55),
-		NpcID.TOA_KEPHRI_SCARAB_RANGEKITE, new Look("agile", new LoveBugMesh.Style(false, 0xFF6FAE, LoveBugMesh.Hat.NONE), 0.17)
+		NpcID.TOA_KEPHRI_SCARAB_RANGEKITE, new Look("agile", new LoveBugMesh.Style(false, 0xFF6FAE, LoveBugMesh.Hat.NONE), 0.17),
+		// The plain scarabs in the Path of Scabaras puzzle room (the game draws them at 60/128 of the full size).
+		NpcID.TOA_SCABARAS_SCARAB, new Look("puzzle", new LoveBugMesh.Style(false, 0xD9232F, LoveBugMesh.Hat.NONE), 0.26)
 	);
 	private static final Look EXPLODING = new Look("exploding", new LoveBugMesh.Style(false, 0xFF6FAE, LoveBugMesh.Hat.NONE), 0.27);
 	/** The flying exploding scarab is drawn at heights in steps of this many units. */
