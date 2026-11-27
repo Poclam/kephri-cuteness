@@ -15,10 +15,10 @@ public class ScarabBugPreview
 	public static void main(String[] args) throws Exception
 	{
 		Object[][] bugs = {
-			{"Soldier (melee)", new LoveBugMesh.Style(false, 0xD9232F, LoveBugMesh.Hat.HELMET), false},
-			{"Spitting (ranged)", new LoveBugMesh.Style(false, 0x3FB04A, LoveBugMesh.Hat.BOW), false},
-			{"Arcane (magic)", new LoveBugMesh.Style(false, 0x8E46D8, LoveBugMesh.Hat.WIZARD), true},
-			{"Agile / exploding", new LoveBugMesh.Style(false, 0xFF6FAE, LoveBugMesh.Hat.NONE), true},
+			{"Soldier (melee)", new LoveBugMesh.Style(false, 0xD9232F, LoveBugMesh.Hat.NONE), false, 1.0},
+			{"Spitting (ranged)", new LoveBugMesh.Style(false, 0x3FB04A, LoveBugMesh.Hat.NONE), false, 1.0},
+			{"Arcane (magic)", new LoveBugMesh.Style(false, 0x8E46D8, LoveBugMesh.Hat.WIZARD), true, 1.0},
+			{"Agile / exploding", new LoveBugMesh.Style(false, 0xFF6FAE, LoveBugMesh.Hat.NONE), true, 0.17 / 0.55},
 		};
 		int w = 380;
 		BufferedImage img = new BufferedImage(w * bugs.length, 420, BufferedImage.TYPE_INT_RGB);
@@ -39,11 +39,12 @@ public class ScarabBugPreview
 				pose.legsFree = 1;
 				pose.legScrunch = 0.4;
 			}
-			int n = LoveBugMesh.build(pose, (LoveBugMesh.Style) bugs[i][1]).size();
-			LoveBugAnimationPreview.draw(g, LoveBugMesh.build(pose, (LoveBugMesh.Style) bugs[i][1]), i * w + w / 2, 360, 0.55);
+			// Drawn to scale: the Agile ladybug is about a third the size of the others in game.
+			LoveBugAnimationPreview.draw(g, LoveBugMesh.build(pose, (LoveBugMesh.Style) bugs[i][1]), i * w + w / 2, 360, 0.55 * (double) bugs[i][3]);
 			g.setColor(Color.WHITE);
 			g.setFont(new Font("SansSerif", Font.BOLD, 15));
-			g.drawString(bugs[i][0] + "  (" + n + " tris)", i * w + 14, 400);
+			String label = (String) bugs[i][0];
+			g.drawString(label, i * w + 14, 26);
 		}
 		g.dispose();
 		ImageIO.write(img, "png", new File(args[0]));

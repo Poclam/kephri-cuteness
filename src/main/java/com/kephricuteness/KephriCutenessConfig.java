@@ -172,7 +172,7 @@ public interface KephriCutenessConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "ladybugScarabs", name = "Ladybug scarabs", description = "Replace the Soldier, Spitting, Arcane and Agile scarabs, the exploding scarabs and the scarabs in the Path of Scabaras puzzle room with ladybugs. Each kind keeps its own color and hat (Soldier: red with a helmet, Spitting: green with a bow, Arcane: purple with a wizard hat) so you can still tell them apart. Needs the GPU plugin (or 117 HD).", position = 1, section = loveBugSection)
+	@ConfigItem(keyName = "ladybugScarabs", name = "Ladybug scarabs", description = "Replace the Soldier, Spitting, Arcane and Agile scarabs, the exploding scarabs and the scarabs in the Path of Scabaras puzzle room with ladybugs. Each kind keeps its own color and hat (Soldier: red, Spitting: green, Arcane: purple with a wizard hat) so you can still tell them apart. Needs the GPU plugin (or 117 HD).", position = 1, section = loveBugSection)
 	default boolean ladybugScarabs()
 	{
 		return true;

@@ -52,10 +52,10 @@ public class LoveBugPreview
 			draw(g, mesh, i * CELL, (double) views[i][2], (double) views[i][3]);
 			g.setColor(Color.WHITE);
 			g.setFont(new Font("SansSerif", Font.BOLD, 16));
-			g.drawString((String) views[i][0], i * CELL + 12, CELL + 26);
+			String label = (String) views[i][0];
+			g.drawString(label, i * CELL + 12, 26);
 		}
 		g.setFont(new Font("SansSerif", Font.PLAIN, 13));
-		g.drawString("triangles: " + faces + " / 2133", 12, 20);
 		g.dispose();
 		ImageIO.write(img, "png", out);
 		System.out.println("wrote " + out.getAbsolutePath() + " (" + faces + " triangles)");
