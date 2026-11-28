@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="icon.png" alt="Kephri Cuteness icon" width="96">
-</p>
-
 <h1 align="center">Kephri Cuteness</h1>
 
 <p align="center">
@@ -58,7 +54,3 @@ renderer.
 
 Kephri Cuteness is cosmetic only. Every attack, mechanic and hitbox works exactly as it does without the
 plugin, and nothing is hidden: it all just looks a lot cuter.
-
-## License
-
-[BSD 2-Clause](LICENSE)
