@@ -47,8 +47,8 @@ The puzzle room scarabs on the Path of Scabaras get the same treatment.
 
 ## Requirements
 
-The Love Bug and ladybug scarabs need the **GPU** plugin turned on. Everything else works with any
-renderer.
+The Love Bug and ladybug scarabs need the **GPU** plugin or **117 HD** turned on. Everything else
+works with any renderer.
 
 ## Fair play
 
